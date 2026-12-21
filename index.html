@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SUBODH GAMING</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080b0a;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #111;
+  padding: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: #00ff88;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 12px;
+}
+
+.hero {
+  text-align: center;
+  padding: 90px 15px;
+  background: linear-gradient(135deg,#002c20,#080b0a,#001b30);
+}
+
+.hero h1 {
+  font-size: 55px;
+  color: #00ff88;
+}
+
+.hero p {
+  color: #ccc;
+  font-size: 18px;
+}
+
+button {
+  background: #00ff88;
+  color: black;
+  border: none;
+  padding: 14px 28px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+section {
+  padding: 30px;
+  text-align: center;
+}
+
+.games {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.card {
+  background: #171d1a;
+  width: 240px;
+  padding: 30px 15px;
+  border-radius: 12px;
+  border: 1px solid #174b35;
+}
+
+.card h3 {
+  color: #00ff88;
+}
+
+.card p {
+  color: #bbb;
+}
+
+footer {
+  background: #111;
+  padding: 25px;
+  text-align: center;
+  color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">SUBODH GAMING</div>
+
+<nav>
+<a href="#">Home</a>
+<a href="#games">Games</a>
+<a href="#multiplayer">Multiplayer</a>
+</nav>
+</header>
+
+<div class="hero">
+<h1>ENTER THE GAME</h1>
+<p>YOUR WORLD. YOUR GAME. YOUR RULES.</p>
+<button onclick="document.getElementById('games').scrollIntoView()">
+EXPLORE GAMES
+</button>
+</div>
+
+<section id="multiplayer">
+<h2>MULTIPLAYER ZONE</h2>
+
+<div class="games">
+
+<div class="card">
+<h3>CREATE ROOM</h3>
+<p>Start a private game with friends.</p>
+<button onclick="alert('Multiplayer setup coming next!')">
+CREATE
+</button>
+</div>
+
+<div class="card">
+<h3>JOIN ROOM</h3>
+<p>Join friends using a room code.</p>
+<button onclick="alert('Room joining coming next!')">
+JOIN
+</button>
+</div>
+
+<div class="card">
+<h3>RANDOM PLAYERS</h3>
+<p>Find players around the world.</p>
+<button onclick="alert('Online matchmaking coming next!')">
+PLAY
+</button>
+</div>
+
+</div>
+</section>
+
+<section id="games">
+<h2>GAMES LIBRARY</h2>
+
+<div class="games">
+
+<div class="card">
+<h3>🏎️ RACING</h3>
+<p>Speed. Cars. Competition.</p>
+<button onclick="alert('Racing games coming soon!')">
+EXPLORE
+</button>
+</div>
+
+<div class="card">
+<h3>🌍 OPEN WORLD</h3>
+<p>Explore a massive world.</p>
+<button onclick="alert('Open world games coming soon!')">
+EXPLORE
+</button>
+</div>
+
+<div class="card">
+<h3>⚡ ACTION</h3>
+<p>Enter the action zone.</p>
+<button onclick="alert('Action games coming soon!')">
+EXPLORE
+</button>
+</div>
+
+</div>
+</section>
+
+<footer>
+© 2026 SUBODH GAMING | ALL RIGHTS RESERVED
+</footer>
+
+</body>
+</html>
