@@ -1,190 +1,228 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SUBODH GAMING</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #080b0a;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-header {
-  background: #111;
-  padding: 22px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.logo {
-  color: #00ff88;
-  font-size: 26px;
-  font-weight: bold;
-}
-
-nav a {
-  color: white;
-  text-decoration: none;
-  margin: 12px;
-}
-
-.hero {
-  text-align: center;
-  padding: 90px 15px;
-  background: linear-gradient(135deg,#002c20,#080b0a,#001b30);
-}
-
-.hero h1 {
-  font-size: 55px;
-  color: #00ff88;
-}
-
-.hero p {
-  color: #ccc;
-  font-size: 18px;
-}
-
-button {
-  background: #00ff88;
-  color: black;
-  border: none;
-  padding: 14px 28px;
-  font-weight: bold;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-section {
-  padding: 30px;
-  text-align: center;
-}
-
-.games {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.card {
-  background: #171d1a;
-  width: 240px;
-  padding: 30px 15px;
-  border-radius: 12px;
-  border: 1px solid #174b35;
-}
-
-.card h3 {
-  color: #00ff88;
-}
-
-.card p {
-  color: #bbb;
-}
-
-footer {
-  background: #111;
-  padding: 25px;
-  text-align: center;
-  color: #888;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#080810;color:white;font-family:Arial}
+header{text-align:center;padding:30px;background:#11111f;border-bottom:2px solid #00ff88}
+header h1{color:#00ff88;font-size:35px;text-shadow:0 0 15px #00ff88}
+header p{color:#aaa}
+input{padding:13px;width:80%;max-width:400px;border-radius:25px;border:1px solid #00ff88;background:#171725;color:white}
+h2{text-align:center;color:#00ff88;margin-top:35px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:25px}
+.card{background:#171725;border:1px solid #333;border-radius:15px;padding:25px;text-align:center;transition:.3s}
+.card:hover{border-color:#00ff88;transform:translateY(-5px);box-shadow:0 0 15px #00ff8844}
+.icon{font-size:55px}
+button{background:#00ff88;color:black;border:0;padding:12px 25px;border-radius:25px;font-weight:bold;cursor:pointer}
+#game{display:none;text-align:center;padding:20px}
+canvas{background:#111;border:2px solid #00ff88;max-width:95%;touch-action:none}
+footer{text-align:center;padding:25px;color:#888}
 </style>
 </head>
-
 <body>
 
 <header>
-<div class="logo">SUBODH GAMING</div>
-
-<nav>
-<a href="#">Home</a>
-<a href="#games">Games</a>
-<a href="#multiplayer">Multiplayer</a>
-</nav>
+<h1>🎮 SUBODH GAMING</h1>
+<p>PLAY • ENJOY • REPEAT</p>
+<input id="search" placeholder="🔍 Search games..." oninput="filterGames()">
 </header>
 
-<div class="hero">
-<h1>ENTER THE GAME</h1>
-<p>YOUR WORLD. YOUR GAME. YOUR RULES.</p>
-<button onclick="document.getElementById('games').scrollIntoView()">
-EXPLORE GAMES
-</button>
-</div>
+<h2>🔥 ALL GAMES</h2>
+<div class="games" id="games">
 
-<section id="multiplayer">
-<h2>MULTIPLAYER ZONE</h2>
-
-<div class="games">
-
-<div class="card">
-<h3>CREATE ROOM</h3>
-<p>Start a private game with friends.</p>
-<button onclick="alert('Multiplayer setup coming next!')">
-CREATE
-</button>
-</div>
-
-<div class="card">
-<h3>JOIN ROOM</h3>
-<p>Join friends using a room code.</p>
-<button onclick="alert('Room joining coming next!')">
-JOIN
-</button>
-</div>
-
-<div class="card">
-<h3>RANDOM PLAYERS</h3>
-<p>Find players around the world.</p>
-<button onclick="alert('Online matchmaking coming next!')">
-PLAY
-</button>
-</div>
+<div class="card"><div class="icon">🐍</div><h3>Snake</h3><button onclick="start('snake')">PLAY NOW</button></div>
+<div class="card"><div class="icon">🏎️</div><h3>Car Racing</h3><button onclick="start('car')">PLAY NOW</button></div>
+<div class="card"><div class="icon">🧱</div><h3>Block Breaker</h3><button onclick="start('block')">PLAY NOW</button></div>
+<div class="card"><div class="icon">🏓</div><h3>Ping Pong</h3><button onclick="start('pong')">PLAY NOW</button></div>
+<div class="card"><div class="icon">🚀</div><h3>Space Shooter</h3><button onclick="start('space')">PLAY NOW</button></div>
+<div class="card"><div class="icon">🧩</div><h3>Puzzle</h3><button onclick="start('puzzle')">PLAY NOW</button></div>
+<div class="card"><div class="icon">🏃</div><h3>Runner</h3><button onclick="start('runner')">PLAY NOW</button></div>
+<div class="card"><div class="icon">⚽</div><h3>Football</h3><button onclick="start('football')">PLAY NOW</button></div>
 
 </div>
-</section>
 
-<section id="games">
-<h2>GAMES LIBRARY</h2>
-
-<div class="games">
-
-<div class="card">
-<h3>🏎️ RACING</h3>
-<p>Speed. Cars. Competition.</p>
-<button onclick="alert('Racing games coming soon!')">
-EXPLORE
-</button>
+<div id="game">
+<h2 id="gameTitle"></h2>
+<canvas id="canvas" width="500" height="350"></canvas>
+<p id="instructions"></p>
+<button onclick="stop()">BACK TO GAMES</button>
 </div>
 
-<div class="card">
-<h3>🌍 OPEN WORLD</h3>
-<p>Explore a massive world.</p>
-<button onclick="alert('Open world games coming soon!')">
-EXPLORE
-</button>
-</div>
+<footer>© 2026 SUBODH GAMING | Created by Subodh</footer>
 
-<div class="card">
-<h3>⚡ ACTION</h3>
-<p>Enter the action zone.</p>
-<button onclick="alert('Action games coming soon!')">
-EXPLORE
-</button>
-</div>
+<script>
+let timer,loop,ctx,c=document.getElementById('canvas');
+ctx=c.getContext('2d');
+let keys={},game='';
 
-</div>
-</section>
+document.onkeydown=e=>keys[e.key]=true;
+document.onkeyup=e=>keys[e.key]=false;
 
-<footer>
-© 2026 SUBODH GAMING | ALL RIGHTS RESERVED
-</footer>
+function filterGames(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(x=>{
+x.style.display=x.innerText.toLowerCase().includes(q)?'block':'none';
+});
+}
 
+function start(g){
+game=g;
+document.getElementById('games').style.display='none';
+document.getElementById('game').style.display='block';
+document.getElementById('gameTitle').innerText=g.toUpperCase();
+clearInterval(loop);
+if(g==='snake')snake();
+else if(g==='car')car();
+else if(g==='block')block();
+else if(g==='pong')pong();
+else if(g==='space')space();
+else if(g==='puzzle')puzzle();
+else if(g==='runner')runner();
+else if(g==='football')football();
+}
+
+function stop(){
+clearInterval(loop);
+document.getElementById('game').style.display='none';
+document.getElementById('games').style.display='grid';
+}
+
+function snake(){
+let s=[{x:10,y:10}],food={x:15,y:15},dx=1,dy=0;
+document.getElementById('instructions').innerText='Use arrow keys to move. Eat the food!';
+loop=setInterval(()=>{
+if(keys.ArrowUp&&dy!==1){dx=0;dy=-1}
+if(keys.ArrowDown&&dy!==-1){dx=0;dy=1}
+if(keys.ArrowLeft&&dx!==1){dx=-1;dy=0}
+if(keys.ArrowRight&&dx!==-1){dx=1;dy=0}
+let h={x:s[0].x+dx,y:s[0].y+dy};
+if(h.x<0||h.y<0||h.x>=25||h.y>=17||s.some(p=>p.x===h.x&&p.y===h.y)){clearInterval(loop);alert('Game Over!');return}
+s.unshift(h);
+if(h.x===food.x&&h.y===food.y)food={x:Math.floor(Math.random()*25),y:Math.floor(Math.random()*17)};
+else s.pop();
+ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
+ctx.fillStyle='#00ff88';s.forEach(p=>ctx.fillRect(p.x*20,p.y*20,18,18));
+ctx.fillStyle='red';ctx.fillRect(food.x*20,food.y*20,18,18);
+},130);
+}
+
+function car(){
+let x=230,y=290,ob=[];
+document.getElementById('instructions').innerText='Use LEFT and RIGHT arrow keys to avoid obstacles.';
+loop=setInterval(()=>{
+x+=keys.ArrowLeft?-5:keys.ArrowRight?5:0;x=Math.max(0,Math.min(450,x));
+if(Math.random()<.04)ob.push({x:Math.random()*440,y:-30});
+ctx.fillStyle='#222';ctx.fillRect(0,0,500,350);
+ctx.fillStyle='white';for(let i=0;i<350;i+=60)ctx.fillRect(245,i,10,30);
+ctx.fillStyle='#00ff88';ctx.fillRect(x,y,35,50);
+ctx.fillStyle='red';
+ob.forEach(o=>{o.y+=5;ctx.fillRect(o.x,o.y,35,50);if(Math.abs(o.x-x)<35&&Math.abs(o.y-y)<45){clearInterval(loop);alert('Game Over!')}});
+ob=ob.filter(o=>o.y<350);
+},30);
+}
+
+function block(){
+let x=220,y=300,dx=3,dy=-3,bx=200;
+document.getElementById('instructions').innerText='Move your paddle with arrow keys.';
+loop=setInterval(()=>{
+x+=dx;y+=dy;
+if(x<8||x>492)dx=-dx;
+if(y<8)dy=-dy;
+bx+=keys.ArrowLeft?-6:keys.ArrowRight?6:0;
+bx=Math.max(0,Math.min(400,bx));
+if(y>320&&x>bx&&x<bx+100)dy=-Math.abs(dy);
+if(y>350){clearInterval(loop);alert('Game Over!')}
+ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
+ctx.fillStyle='#00ff88';ctx.fillRect(bx,330,100,12);
+ctx.fillStyle='white';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();
+},25);
+}
+
+function pong(){
+let y=150,ballX=250,ballY=170,dx=3,dy=3;
+document.getElementById('instructions').innerText='Move using UP and DOWN arrow keys.';
+loop=setInterval(()=>{
+y+=keys.ArrowUp?-5:keys.ArrowDown?5:0;
+ballX+=dx;ballY+=dy;
+if(ballY<5||ballY>345)dy=-dy;
+if(ballX>475)dx=-dx;
+if(ballX<25&&ballY>y&&ballY<y+100)dx=-dx;
+if(ballX<0||ballX>510){clearInterval(loop);alert('Game Over!')}
+ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
+ctx.fillStyle='#00ff88';ctx.fillRect(10,y,12,100);
+ctx.fillStyle='white';ctx.beginPath();ctx.arc(ballX,ballY,8,0,7);ctx.fill();
+},25);
+}
+
+function space(){
+let x=240,bullets=[],enemies=[];
+document.getElementById('instructions').innerText='Arrow keys to move, SPACE to shoot.';
+loop=setInterval(()=>{
+x+=keys.ArrowLeft?-5:keys.ArrowRight?5:0;
+x=Math.max(0,Math.min(470,x));
+if(keys[' ']){if(Math.random()<.2)bullets.push({x:x+15,y:290})}
+if(Math.random()<.03)enemies.push({x:Math.random()*470,y:0});
+bullets.forEach(b=>b.y-=7);enemies.forEach(e=>e.y+=3);
+enemies=enemies.filter(e=>e.y<350);
+ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
+ctx.fillStyle='#00ff88';ctx.fillRect(x,300,30,35);
+ctx.fillStyle='yellow';bullets.forEach(b=>ctx.fillRect(b.x,b.y,5,12));
+ctx.fillStyle='red';enemies.forEach(e=>ctx.fillRect(e.x,e.y,25,25));
+},25);
+}
+
+function puzzle(){
+let nums=[1,2,3,4,5,6,7,8,0];
+nums.sort(()=>Math.random()-.5);
+document.getElementById('instructions').innerText='Arrange numbers from 1 to 8. Click a tile beside the empty space.';
+function draw(){
+ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
+nums.forEach((n,i)=>{
+let x=(i%3)*110+85,y=Math.floor(i/3)*100+20;
+ctx.fillStyle=n?'#00aa77':'#080810';
+ctx.fillRect(x,y,100,90);
+ctx.fillStyle='white';ctx.font='30px Arial';ctx.fillText(n||'',x+40,y+55);
+});
+}
+c.onclick=e=>{
+let r=c.getBoundingClientRect(),col=Math.floor((e.clientX-r.left)*500/r.width/110),row=Math.floor((e.clientY-r.top)*350/r.height/100);
+let i=row*3+col,z=nums.indexOf(0);
+if(i<0||i>8)return;
+if(Math.abs(i%3-z%3)+Math.abs(Math.floor(i/3)-Math.floor(z/3))===1){[nums[i],nums[z]]=[nums[z],nums[i]];draw()}
+};
+draw();
+}
+
+function runner(){
+let y=290,vy=0,ob=500;
+document.getElementById('instructions').innerText='Press SPACE to jump over obstacles.';
+loop=setInterval(()=>{
+if(keys[' ']&&y===290)vy=-12;
+y+=vy;vy+=.6;if(y>290)y=290;
+ob-=5;if(ob<0)ob=500;
+ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
+ctx.fillStyle='#00ff88';ctx.fillRect(60,y,30,40);
+ctx.fillStyle='red';ctx.fillRect(ob,290,25,40);
+if(ob<90&&ob>30&&y>250){clearInterval(loop);alert('Game Over!')}
+},25);
+}
+
+function football(){
+let x=230,y=150;
+document.getElementById('instructions').innerText='Move with arrow keys and score by reaching the goal!';
+loop=setInterval(()=>{
+x+=keys.ArrowLeft?-4:keys.ArrowRight?4:0;
+y+=keys.ArrowUp?-4:keys.ArrowDown?4:0;
+ctx.fillStyle='#176b37';ctx.fillRect(0,0,500,350);
+ctx.strokeStyle='white';ctx.strokeRect(0,0,500,350);
+ctx.strokeRect(180,0,140,45);
+ctx.fillStyle='white';ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();
+if(y<45&&x>180&&x<320){clearInterval(loop);alert('GOAL!');}
+},25);
+}
+</script>
 </body>
 </html>
