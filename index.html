@@ -2,449 +2,629 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Michael's Indian Open World 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Michael's Indian Open World 3D V2</title>
 
 <style>
-* { box-sizing: border-box; }
+* { box-sizing:border-box; }
 
 body {
-    margin: 0;
-    overflow: hidden;
-    background: #87ceeb;
-    font-family: Arial, sans-serif;
+    margin:0;
+    overflow:hidden;
+    font-family:Arial;
+    background:#87ceeb;
 }
 
-#info {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    color: white;
-    background: #0009;
-    padding: 12px;
-    border-radius: 10px;
-    z-index: 2;
+#hud {
+    position:absolute;
+    top:12px;
+    left:12px;
+    padding:12px;
+    color:white;
+    background:#101820dd;
+    border-radius:10px;
+    font-size:14px;
+    line-height:1.7;
 }
 
 button {
-    border: 0;
-    border-radius: 9px;
-    padding: 11px;
-    background: #ffb000;
-    font-weight: bold;
-    cursor: pointer;
+    border:0;
+    padding:12px;
+    border-radius:9px;
+    background:#ffb900;
+    font-weight:bold;
+    cursor:pointer;
 }
 
 #camera {
-    position: absolute;
-    right: 15px;
-    top: 15px;
-    z-index: 3;
+    position:absolute;
+    top:12px;
+    right:12px;
 }
 
-#controls {
-    position: absolute;
-    bottom: 20px;
-    left: 15px;
-    color: white;
-    background: #0009;
-    padding: 12px;
-    border-radius: 10px;
+#help {
+    position:absolute;
+    bottom:12px;
+    left:12px;
+    color:white;
+    background:#101820dd;
+    padding:10px;
+    border-radius:8px;
+    font-size:13px;
 }
 </style>
 </head>
 
 <body>
 
-<div id="info">
-    <b>MICHAEL'S INDIAN OPEN WORLD 3D</b><br>
-    <span id="speed">Speed: 0 km/h</span><br>
-    <span id="cameraText">Camera: Third Person</span>
+<div id="hud">
+<b>MICHAEL'S INDIAN OPEN WORLD 3D</b><br>
+Version: V2 HIGH GRAPHICS<br>
+Speed: <span id="speed">0</span> km/h<br>
+Camera: <span id="view">Third Person</span>
 </div>
 
 <button id="camera">CHANGE CAMERA</button>
 
-<div id="controls">
-    W / ↑ : Accelerate<br>
-    S / ↓ : Brake / Reverse<br>
-    A / ← : Turn left<br>
-    D / → : Turn right<br>
-    SPACE : Stop
+<div id="help">
+W / ↑ = Accelerate<br>
+S / ↓ = Brake<br>
+A / ← = Left<br>
+D / → = Right<br>
+SPACE = Stop
 </div>
 
 <script type="importmap">
 {
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-  }
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+ }
 }
 </script>
 
 <script type="module">
+
 import * as THREE from "three";
 
 /* SCENE */
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 90, 260);
+
+scene.background = new THREE.Color(0x91c8ec);
+scene.fog = new THREE.Fog(0x91c8ec,100,260);
 
 const camera = new THREE.PerspectiveCamera(
-    70,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    500
+  65,innerWidth/innerHeight,0.1,400
 );
 
 const renderer = new THREE.WebGLRenderer({
-    antialias: false
+  antialias:false,
+  powerPreference:"high-performance"
 });
 
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
 document.body.appendChild(renderer.domElement);
 
-/* LIGHTS */
+/* LIGHTING */
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 2));
+scene.add(new THREE.HemisphereLight(0xffffff,0x52634d,2));
 
-const sunlight = new THREE.DirectionalLight(0xffffff, 2);
-sunlight.position.set(40, 70, 30);
-scene.add(sunlight);
+const sun = new THREE.DirectionalLight(0xffedcf,2.2);
+sun.position.set(-40,80,30);
+scene.add(sun);
 
-/* GROUND */
+/* MATERIALS */
 
-const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(400, 400),
-    new THREE.MeshStandardMaterial({ color: 0x398b42 })
-);
+const mat = color => new THREE.MeshStandardMaterial({
+  color,
+  roughness:0.8
+});
 
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.1;
-scene.add(ground);
+const grass=mat(0x568b43);
+const asphalt=mat(0x303236);
+const concrete=mat(0xbab8ae);
+const white=mat(0xffffff);
+const black=mat(0x101010);
+const glass=mat(0x82c8e8);
+const metal=mat(0xaaaaaa);
 
-/* ROADS */
+/* OBJECT HELPER */
 
-function road(x, z, width, length) {
-    const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(width, length),
-        new THREE.MeshStandardMaterial({ color: 0x292929 })
-    );
-
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set(x, 0, z);
-    scene.add(mesh);
+function cube(parent,w,h,d,material,x,y,z) {
+  const m=new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),material
+  );
+  m.position.set(x,y,z);
+  parent.add(m);
+  return m;
 }
 
-road(0, 0, 18, 400);
-road(0, 0, 400, 18);
+function cylinder(parent,r1,r2,h,material,x,y,z) {
+  const m=new THREE.Mesh(
+    new THREE.CylinderGeometry(r1,r2,h,12),material
+  );
+  m.position.set(x,y,z);
+  parent.add(m);
+  return m;
+}
 
-const lineMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+/* WORLD */
 
-for (let i = -190; i < 200; i += 12) {
-    const line = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.25, 5),
-        lineMaterial
-    );
-    line.rotation.x = -Math.PI / 2;
-    line.position.set(0, 0.04, i);
-    scene.add(line);
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(400,400),
+ grass
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.15;
+scene.add(ground);
+
+/* MAIN ROAD */
+
+const road=new THREE.Mesh(
+ new THREE.PlaneGeometry(20,400),
+ asphalt
+);
+road.rotation.x=-Math.PI/2;
+road.position.y=0;
+scene.add(road);
+
+/* SIDEWALKS */
+
+for(const x of [-11,11]) {
+ const pavement=new THREE.Mesh(
+  new THREE.PlaneGeometry(3,400),
+  concrete
+ );
+ pavement.rotation.x=-Math.PI/2;
+ pavement.position.set(x,0.03,0);
+ scene.add(pavement);
+}
+
+/* ROAD MARKINGS */
+
+for(let z=-190;z<200;z+=12) {
+ cube(scene,0.18,0.035,5,white,0,0.04,z);
+}
+
+for(let z=-180;z<190;z+=60) {
+ const crossing=new THREE.Group();
+ for(let i=-4;i<=4;i++) {
+  cube(crossing,0.8,0.035,3,white,i*1.8,0.05,0);
+ }
+ crossing.position.z=z;
+ scene.add(crossing);
 }
 
 /* BUILDINGS */
 
-const buildings = [];
-
-function building(x, z, width, height, depth, color) {
-    const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(width, height, depth),
-        new THREE.MeshStandardMaterial({ color })
-    );
-
-    mesh.position.set(x, height / 2, z);
-    scene.add(mesh);
-    buildings.push(mesh);
-
-    // Windows
-    const windowMaterial = new THREE.MeshBasicMaterial({
-        color: 0x9de5ff
-    });
-
-    for (let y = 3; y < height - 1; y += 4) {
-        for (let wx = -width / 2 + 2; wx < width / 2 - 1; wx += 4) {
-            const win = new THREE.Mesh(
-                new THREE.PlaneGeometry(1.5, 1.5),
-                windowMaterial
-            );
-
-            win.position.set(x + wx, y, z + depth / 2 + 0.02);
-            scene.add(win);
-        }
-    }
-}
-
-const colors = [
-    0xe7a45c, 0xe7d7b5, 0xb7c9d6,
-    0xd87855, 0xddd0a0, 0x9db5a0
+const buildingMaterials=[
+ mat(0xe7b47c),
+ mat(0xe8e1d0),
+ mat(0xc5d4df),
+ mat(0xd27b58),
+ mat(0xb7c99f),
+ mat(0xd9b7d5)
 ];
 
-for (let z = -180; z <= 180; z += 35) {
-    building(-25, z, 15, 12 + Math.random() * 12, 18,
-        colors[Math.floor(Math.random() * colors.length)]);
+const buildings=[];
 
-    building(25, z, 15, 12 + Math.random() * 12, 18,
-        colors[Math.floor(Math.random() * colors.length)]);
+function createBuilding(x,z,w,h,d,material) {
+
+ const group=new THREE.Group();
+
+ cube(group,w,h,d,material,0,h/2,0);
+
+ // Roof
+ cube(group,w+0.3,0.35,d+0.3,mat(0x555555),0,h+0.15,0);
+
+ // Windows
+ const windowMat=mat(0x315b76);
+
+ for(let y=2.5;y<h-1;y+=3.5) {
+  for(let xx=-w/2+1.5;xx<w/2-1;xx+=3) {
+
+   cube(group,1.2,1.5,0.08,windowMat,
+     xx,y,d/2+0.05);
+
+   cube(group,1.2,0.12,0.15,white,
+     xx,y-0.8,d/2+0.1);
+  }
+ }
+
+ // Shop front
+ if(h<14) {
+  cube(group,w*0.8,2.5,0.12,glass,0,1.6,d/2+0.1);
+  cube(group,w*0.9,0.7,0.3,mat(0x244e9b),
+       0,h-1,d/2+0.2);
+ }
+
+ group.position.set(x,0,z);
+ scene.add(group);
+ buildings.push(group);
+}
+
+// Buildings along both sides
+for(let z=-170;z<=170;z+=30) {
+
+ for(const side of [-1,1]) {
+
+  const w=12+Math.random()*4;
+  const h=12+Math.random()*19;
+  const d=18;
+
+  createBuilding(
+   side*27,z,w,h,d,
+   buildingMaterials[
+    Math.floor(Math.random()*buildingMaterials.length)
+   ]
+  );
+ }
+}
+
+/* TREES */
+
+function tree(x,z) {
+
+ const g=new THREE.Group();
+
+ cylinder(g,0.25,0.4,3,mat(0x714727),0,1.5,0);
+
+ const leaves=new THREE.Mesh(
+  new THREE.SphereGeometry(2,10,8),
+  mat(0x23733c)
+ );
+
+ leaves.position.y=4;
+ g.add(leaves);
+
+ g.position.set(x,0,z);
+ scene.add(g);
+}
+
+for(let z=-180;z<190;z+=17) {
+ tree(-14,z);
+ tree(14,z);
+}
+
+/* STREET LIGHTS */
+
+for(let z=-180;z<180;z+=35) {
+
+ for(const x of [-12.5,12.5]) {
+
+  cylinder(scene,0.09,0.13,6,metal,x,3,z);
+
+  cube(scene,1.3,0.12,0.12,metal,
+    x+(x<0?0.5:-0.5),6,z);
+
+  const lamp=new THREE.Mesh(
+   new THREE.SphereGeometry(0.25,8,8),
+   new THREE.MeshBasicMaterial({color:0xfff2b0})
+  );
+
+  lamp.position.set(x+(x<0?1:-1),5.9,z);
+  scene.add(lamp);
+ }
 }
 
 /* MOTORCYCLE */
 
-const bike = new THREE.Group();
+const bike=new THREE.Group();
 
-const black = new THREE.MeshStandardMaterial({ color: 0x111111 });
-const red = new THREE.MeshStandardMaterial({ color: 0xd71920 });
-const silver = new THREE.MeshStandardMaterial({ color: 0xaaaaaa });
+const red=mat(0xd71920);
+const dark=mat(0x151515);
+const silver=mat(0xb8bec4);
+const tyre=mat(0x080808);
+const blueGlass=mat(0x75bce0);
 
-function box(parent, w, h, d, material, x, y, z) {
-    const obj = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        material
-    );
-    obj.position.set(x, y, z);
-    parent.add(obj);
-    return obj;
+function makeWheel(z) {
+
+ const wheel=new THREE.Group();
+
+ const tire=new THREE.Mesh(
+  new THREE.TorusGeometry(0.58,0.16,10,24),
+  tyre
+ );
+ tire.rotation.y=Math.PI/2;
+ wheel.add(tire);
+
+ const rim=new THREE.Mesh(
+  new THREE.TorusGeometry(0.39,0.045,8,20),
+  silver
+ );
+ rim.rotation.y=Math.PI/2;
+ wheel.add(rim);
+
+ cylinder(wheel,0.09,0.09,0.35,silver,0,0,0);
+
+ wheel.position.set(0,0.65,z);
+ bike.add(wheel);
+ return wheel;
 }
 
-function wheel(parent, x, z) {
-    const obj = new THREE.Mesh(
-        new THREE.TorusGeometry(0.55, 0.13, 8, 16),
-        black
-    );
+const frontWheel=makeWheel(-1.05);
+const rearWheel=makeWheel(1.0);
 
-    obj.rotation.y = Math.PI / 2;
-    obj.position.set(x, 0.65, z);
-    parent.add(obj);
-}
+// Frame
+cube(bike,0.13,0.13,2.1,silver,0,0.9,0);
 
-wheel(bike, -0.75, 0.9);
-wheel(bike, -0.75, -1.0);
+// Engine
+const engine=new THREE.Mesh(
+ new THREE.BoxGeometry(0.75,0.7,0.75),
+ metal
+);
+engine.position.set(0,0.85,0.25);
+bike.add(engine);
 
-box(bike, 0.55, 0.45, 1.2, red, -0.75, 1.15, 0);
-box(bike, 0.55, 0.2, 0.65, black, -0.75, 1.48, -0.25);
-box(bike, 0.7, 0.12, 0.35, black, -0.75, 1.45, 0.85);
+// Fuel tank
+const tank=new THREE.Mesh(
+ new THREE.SphereGeometry(0.55,16,12),
+ red
+);
+tank.scale.set(0.85,0.7,1.3);
+tank.position.set(0,1.35,-0.1);
+bike.add(tank);
 
-const handle = box(bike, 1.3, 0.09, 0.1, silver, -0.75, 1.65, 0.85);
+// Seat
+cube(bike,0.65,0.2,0.9,dark,0,1.35,0.8);
 
-bike.position.set(0, 0, 0);
+// Rear body
+cube(bike,0.65,0.3,0.5,red,0,1.25,1.15);
+
+// Front forks
+cylinder(bike,0.07,0.07,1.25,silver,-0.23,1.05,-1.05);
+cylinder(bike,0.07,0.07,1.25,silver,0.23,1.05,-1.05);
+
+// Headlight
+const headlight=new THREE.Mesh(
+ new THREE.SphereGeometry(0.25,12,8),
+ new THREE.MeshBasicMaterial({color:0xffffcc})
+);
+headlight.position.set(0,1.5,-1.2);
+bike.add(headlight);
+
+// Handlebars
+cube(bike,1.1,0.08,0.12,metal,0,1.65,-0.85);
+
+// Exhaust
+cylinder(bike,0.12,0.15,1.0,silver,0.42,0.65,0.75);
+
+bike.position.set(0,0,0);
 scene.add(bike);
 
 /* MICHAEL */
 
-const michael = new THREE.Group();
+const michael=new THREE.Group();
 
-const skin = new THREE.MeshStandardMaterial({ color: 0xc58c60 });
-const shirt = new THREE.MeshStandardMaterial({ color: 0x244eaa });
+const shirt=mat(0x164d9b);
+const skin=mat(0xc58d65);
 
-const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.25, 0.32, 0.8, 10),
-    shirt
+cylinder(michael,0.25,0.32,0.8,shirt,0,1.5,0);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(0.25,12,10),
+ skin
 );
-body.position.y = 1.45;
-michael.add(body);
-
-const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.25, 12, 10),
-    skin
-);
-head.position.y = 2.05;
+head.position.set(0,2.05,0);
 michael.add(head);
 
-michael.position.set(0.75, 0, -0.15);
+michael.position.set(0,0.2,0.65);
 bike.add(michael);
 
 /* TRAFFIC CARS */
 
-const cars = [];
+const cars=[];
 
-function createCar(x, z, color, direction) {
-    const car = new THREE.Group();
+function createCar(x,z,color,direction) {
 
-    const paint = new THREE.MeshStandardMaterial({ color });
+ const car=new THREE.Group();
 
-    box(car, 2.1, 0.8, 4, paint, 0, 0.8, 0);
-    box(car, 1.7, 0.7, 1.8, silver, 0, 1.5, -0.1);
+ const paint=mat(color);
 
-    for (const wx of [-0.9, 0.9]) {
-        for (const wz of [-1.3, 1.3]) {
-            const w = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.35, 0.35, 0.2, 10),
-                black
-            );
-            w.rotation.z = Math.PI / 2;
-            w.position.set(wx, 0.4, wz);
-            car.add(w);
-        }
-    }
+ cube(car,2.1,0.85,4,paint,0,0.85,0);
+ cube(car,1.7,0.7,1.9,blueGlass,0,1.55,-0.15);
 
-    car.position.set(x, 0, z);
-    car.userData.direction = direction;
-    scene.add(car);
-    cars.push(car);
+ for(const x of [-0.9,0.9]) {
+  for(const z of [-1.3,1.3]) {
+
+   const w=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.36,0.36,0.22,12),
+    tyre
+   );
+
+   w.rotation.z=Math.PI/2;
+   w.position.set(x,0.4,z);
+   car.add(w);
+  }
+ }
+
+ cube(car,0.6,0.2,0.1,white,-0.5,0.8,-2);
+ cube(car,0.6,0.2,0.1,white,0.5,0.8,-2);
+
+ car.position.set(x,0,z);
+ car.userData.direction=direction;
+
+ scene.add(car);
+ cars.push(car);
 }
 
-createCar(4, -35, 0x2266dd, 1);
-createCar(-4, 40, 0xdd3322, -1);
-createCar(4, -100, 0xeeeeee, 1);
+createCar(-4,-40,0x2266dd,-1);
+createCar(4,35,0xdd3322,1);
+createCar(-4,-110,0xeeeeee,-1);
+createCar(4,120,0x228844,1);
 
-/* TRAFFIC SIGNAL */
+/* TRAFFIC LIGHT */
 
-const signal = new THREE.Group();
+const traffic=new THREE.Group();
 
-box(signal, 0.25, 5, 0.25, black, 0, 2.5, 0);
+cylinder(traffic,0.12,0.12,6,black,0,3,0);
 
-const lamps = [];
+cube(traffic,0.7,2.4,0.45,black,0,4.4,0);
 
-[0x00ff00, 0xffff00, 0xff0000].forEach((color, i) => {
-    const lamp = new THREE.Mesh(
-        new THREE.SphereGeometry(0.25, 10, 8),
-        new THREE.MeshBasicMaterial({ color })
-    );
-    lamp.position.set(0, 4 - i * 0.8, 0.2);
-    signal.add(lamp);
-    lamps.push(lamp);
+const signalLamps=[];
+
+[0xff2222,0xffcc00,0x22dd22].forEach((c,i)=>{
+
+ const lamp=new THREE.Mesh(
+  new THREE.SphereGeometry(0.22,10,8),
+  new THREE.MeshBasicMaterial({color:0x333333})
+ );
+
+ lamp.position.set(0,5.1-i*0.7,0.25);
+ traffic.add(lamp);
+ signalLamps.push(lamp);
 });
 
-signal.position.set(10, 0, 0);
-scene.add(signal);
+traffic.position.set(10,0,0);
+scene.add(traffic);
 
-let lightState = 0;
-let lightTimer = 0;
+/* DRIVING */
 
-/* CONTROLS */
+const keys={};
 
-const keys = {};
-
-window.addEventListener("keydown", e => {
-    keys[e.key.toLowerCase()] = true;
+window.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
 });
 
-window.addEventListener("keyup", e => {
-    keys[e.key.toLowerCase()] = false;
+window.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
 });
 
-let speed = 0;
-let cameraMode = 0;
+let speed=0;
+let steering=0;
+let cameraMode=0;
 
-document.getElementById("camera").onclick = () => {
-    cameraMode = 1 - cameraMode;
-    document.getElementById("cameraText").textContent =
-        cameraMode === 0
-        ? "Camera: Third Person"
-        : "Camera: First Person";
+document.getElementById("camera").onclick=()=>{
+ cameraMode=1-cameraMode;
+ document.getElementById("view").textContent=
+ cameraMode===0?"Third Person":"First Person";
 };
 
-/* COLLISION CHECK */
+/* COLLISION */
 
-function hitsBuilding(position) {
-    for (const b of buildings) {
-        const dx = Math.abs(position.x - b.position.x);
-        const dz = Math.abs(position.z - b.position.z);
+function collision() {
 
-        if (dx < 9 && dz < 10) return true;
-    }
-    return false;
+ const p=bike.position;
+
+ for(const b of buildings) {
+
+  const dx=Math.abs(p.x-b.position.x);
+  const dz=Math.abs(p.z-b.position.z);
+
+  if(dx<10 && dz<11) return true;
+ }
+
+ return false;
 }
 
 /* GAME LOOP */
 
-const clock = new THREE.Clock();
+const clock=new THREE.Clock();
+
+let signalTime=0;
+let signalState=0;
 
 function animate() {
-    requestAnimationFrame(animate);
 
-    const dt = Math.min(clock.getDelta(), 0.04);
+ requestAnimationFrame(animate);
 
-    // Bike controls
-    if (keys["w"] || keys["arrowup"]) speed += 14 * dt;
-    if (keys["s"] || keys["arrowdown"]) speed -= 14 * dt;
+ const dt=Math.min(clock.getDelta(),0.04);
 
-    if (keys[" "]) speed *= 0.8;
+ // Acceleration and braking
+ if(keys["w"]||keys["arrowup"]) speed+=13*dt;
+ if(keys["s"]||keys["arrowdown"]) speed-=18*dt;
 
-    speed *= 0.985;
-    speed = THREE.MathUtils.clamp(speed, -8, 28);
+ if(keys[" "]) speed=0;
 
-    if (Math.abs(speed) < 0.1) speed = 0;
+ speed*=0.985;
+ speed=THREE.MathUtils.clamp(speed,-8,28);
 
-    const turning =
-        (keys["a"] || keys["arrowleft"] ? 1 : 0) -
-        (keys["d"] || keys["arrowright"] ? 1 : 0);
+ if(Math.abs(speed)<0.08) speed=0;
 
-    bike.rotation.y += turning * dt * 1.5 * (speed / 12);
+ // Steering
+ const turn=
+ (keys["a"]||keys["arrowleft"]?1:0)-
+ (keys["d"]||keys["arrowright"]?1:0);
 
-    const oldPosition = bike.position.clone();
+ steering=THREE.MathUtils.lerp(steering,turn,dt*5);
 
-    bike.translateZ(-speed * dt);
+ bike.rotation.y+=steering*dt*1.5*(speed/10);
 
-    if (hitsBuilding(bike.position)) {
-        bike.position.copy(oldPosition);
-        speed = 0;
-    }
+ const old=bike.position.clone();
 
-    // Traffic cars
-    cars.forEach(car => {
-        car.position.z += car.userData.direction * 7 * dt;
+ bike.translateZ(-speed*dt);
 
-        if (car.position.z > 190) car.position.z = -190;
-        if (car.position.z < -190) car.position.z = 190;
-    });
+ if(collision()) {
+  bike.position.copy(old);
+  speed=0;
+ }
 
-    // Traffic light cycle
-    lightTimer += dt;
+ // Wheel movement
+ frontWheel.rotation.x+=speed*dt*1.5;
+ rearWheel.rotation.x+=speed*dt*1.5;
 
-    if (lightTimer > 5) {
-        lightTimer = 0;
-        lightState = (lightState + 1) % 3;
-    }
+ // Traffic
+ for(const car of cars) {
 
-    lamps.forEach((lamp, i) => {
-        lamp.material.color.setHex(
-            i === lightState
-            ? [0x00ff00, 0xffff00, 0xff0000][i]
-            : 0x333333
-        );
-    });
+  car.position.z+=car.userData.direction*8*dt;
 
-    // Camera
-    const cameraPosition = new THREE.Vector3();
-    const lookPosition = new THREE.Vector3();
+  if(car.position.z>190) car.position.z=-190;
+  if(car.position.z<-190) car.position.z=190;
+ }
 
-    if (cameraMode === 0) {
-        cameraPosition.set(0, 6, 10);
-        lookPosition.set(0, 1, -5);
-    } else {
-        cameraPosition.set(0, 2.2, 0.1);
-        lookPosition.set(0, 2, -10);
-    }
+ // Traffic light
+ signalTime+=dt;
 
-    bike.localToWorld(cameraPosition);
-    bike.localToWorld(lookPosition);
+ if(signalTime>5) {
+  signalTime=0;
+  signalState=(signalState+1)%3;
+ }
 
-    camera.position.lerp(cameraPosition, 0.12);
-    camera.lookAt(lookPosition);
+ signalLamps.forEach((lamp,i)=>{
+  lamp.material.color.setHex(
+   i===signalState?
+   [0xff2222,0xffcc00,0x22dd22][i]:
+   0x333333
+  );
+ });
 
-    document.getElementById("speed").textContent =
-        "Speed: " + Math.round(Math.abs(speed) * 3.6) + " km/h";
+ // Camera
+ const camPos=new THREE.Vector3();
+ const look=new THREE.Vector3();
 
-    renderer.render(scene, camera);
+ if(cameraMode===0) {
+  camPos.set(0,5,9);
+  look.set(0,1,-5);
+ } else {
+  camPos.set(0,2.1,-0.3);
+  look.set(0,2,-12);
+ }
+
+ bike.localToWorld(camPos);
+ bike.localToWorld(look);
+
+ camera.position.lerp(camPos,0.12);
+ camera.lookAt(look);
+
+ document.getElementById("speed").textContent=
+ Math.round(Math.abs(speed)*3.6);
+
+ renderer.render(scene,camera);
 }
 
 animate();
 
-/* RESIZE */
+/* SCREEN SIZE */
 
-window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+window.addEventListener("resize",()=>{
+
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(innerWidth,innerHeight);
 });
 
 </script>
