@@ -3,226 +3,450 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SUBODH GAMING</title>
+<title>Michael's Indian Open World 3D</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080810;color:white;font-family:Arial}
-header{text-align:center;padding:30px;background:#11111f;border-bottom:2px solid #00ff88}
-header h1{color:#00ff88;font-size:35px;text-shadow:0 0 15px #00ff88}
-header p{color:#aaa}
-input{padding:13px;width:80%;max-width:400px;border-radius:25px;border:1px solid #00ff88;background:#171725;color:white}
-h2{text-align:center;color:#00ff88;margin-top:35px}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:25px}
-.card{background:#171725;border:1px solid #333;border-radius:15px;padding:25px;text-align:center;transition:.3s}
-.card:hover{border-color:#00ff88;transform:translateY(-5px);box-shadow:0 0 15px #00ff8844}
-.icon{font-size:55px}
-button{background:#00ff88;color:black;border:0;padding:12px 25px;border-radius:25px;font-weight:bold;cursor:pointer}
-#game{display:none;text-align:center;padding:20px}
-canvas{background:#111;border:2px solid #00ff88;max-width:95%;touch-action:none}
-footer{text-align:center;padding:25px;color:#888}
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #87ceeb;
+    font-family: Arial, sans-serif;
+}
+
+#info {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    color: white;
+    background: #0009;
+    padding: 12px;
+    border-radius: 10px;
+    z-index: 2;
+}
+
+button {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px;
+    background: #ffb000;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#camera {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    z-index: 3;
+}
+
+#controls {
+    position: absolute;
+    bottom: 20px;
+    left: 15px;
+    color: white;
+    background: #0009;
+    padding: 12px;
+    border-radius: 10px;
+}
 </style>
 </head>
+
 <body>
 
-<header>
-<h1>🎮 SUBODH GAMING</h1>
-<p>PLAY • ENJOY • REPEAT</p>
-<input id="search" placeholder="🔍 Search games..." oninput="filterGames()">
-</header>
-
-<h2>🔥 ALL GAMES</h2>
-<div class="games" id="games">
-
-<div class="card"><div class="icon">🐍</div><h3>Snake</h3><button onclick="start('snake')">PLAY NOW</button></div>
-<div class="card"><div class="icon">🏎️</div><h3>Car Racing</h3><button onclick="start('car')">PLAY NOW</button></div>
-<div class="card"><div class="icon">🧱</div><h3>Block Breaker</h3><button onclick="start('block')">PLAY NOW</button></div>
-<div class="card"><div class="icon">🏓</div><h3>Ping Pong</h3><button onclick="start('pong')">PLAY NOW</button></div>
-<div class="card"><div class="icon">🚀</div><h3>Space Shooter</h3><button onclick="start('space')">PLAY NOW</button></div>
-<div class="card"><div class="icon">🧩</div><h3>Puzzle</h3><button onclick="start('puzzle')">PLAY NOW</button></div>
-<div class="card"><div class="icon">🏃</div><h3>Runner</h3><button onclick="start('runner')">PLAY NOW</button></div>
-<div class="card"><div class="icon">⚽</div><h3>Football</h3><button onclick="start('football')">PLAY NOW</button></div>
-
+<div id="info">
+    <b>MICHAEL'S INDIAN OPEN WORLD 3D</b><br>
+    <span id="speed">Speed: 0 km/h</span><br>
+    <span id="cameraText">Camera: Third Person</span>
 </div>
 
-<div id="game">
-<h2 id="gameTitle"></h2>
-<canvas id="canvas" width="500" height="350"></canvas>
-<p id="instructions"></p>
-<button onclick="stop()">BACK TO GAMES</button>
+<button id="camera">CHANGE CAMERA</button>
+
+<div id="controls">
+    W / ↑ : Accelerate<br>
+    S / ↓ : Brake / Reverse<br>
+    A / ← : Turn left<br>
+    D / → : Turn right<br>
+    SPACE : Stop
 </div>
 
-<footer>© 2026 SUBODH GAMING | Created by Subodh</footer>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 
-<script>
-let timer,loop,ctx,c=document.getElementById('canvas');
-ctx=c.getContext('2d');
-let keys={},game='';
+<script type="module">
+import * as THREE from "three";
 
-document.onkeydown=e=>keys[e.key]=true;
-document.onkeyup=e=>keys[e.key]=false;
+/* SCENE */
 
-function filterGames(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.card').forEach(x=>{
-x.style.display=x.innerText.toLowerCase().includes(q)?'block':'none';
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 90, 260);
+
+const camera = new THREE.PerspectiveCamera(
+    70,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    500
+);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: false
 });
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+document.body.appendChild(renderer.domElement);
+
+/* LIGHTS */
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 2));
+
+const sunlight = new THREE.DirectionalLight(0xffffff, 2);
+sunlight.position.set(40, 70, 30);
+scene.add(sunlight);
+
+/* GROUND */
+
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(400, 400),
+    new THREE.MeshStandardMaterial({ color: 0x398b42 })
+);
+
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.1;
+scene.add(ground);
+
+/* ROADS */
+
+function road(x, z, width, length) {
+    const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, length),
+        new THREE.MeshStandardMaterial({ color: 0x292929 })
+    );
+
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(x, 0, z);
+    scene.add(mesh);
 }
 
-function start(g){
-game=g;
-document.getElementById('games').style.display='none';
-document.getElementById('game').style.display='block';
-document.getElementById('gameTitle').innerText=g.toUpperCase();
-clearInterval(loop);
-if(g==='snake')snake();
-else if(g==='car')car();
-else if(g==='block')block();
-else if(g==='pong')pong();
-else if(g==='space')space();
-else if(g==='puzzle')puzzle();
-else if(g==='runner')runner();
-else if(g==='football')football();
+road(0, 0, 18, 400);
+road(0, 0, 400, 18);
+
+const lineMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+for (let i = -190; i < 200; i += 12) {
+    const line = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.25, 5),
+        lineMaterial
+    );
+    line.rotation.x = -Math.PI / 2;
+    line.position.set(0, 0.04, i);
+    scene.add(line);
 }
 
-function stop(){
-clearInterval(loop);
-document.getElementById('game').style.display='none';
-document.getElementById('games').style.display='grid';
+/* BUILDINGS */
+
+const buildings = [];
+
+function building(x, z, width, height, depth, color) {
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        new THREE.MeshStandardMaterial({ color })
+    );
+
+    mesh.position.set(x, height / 2, z);
+    scene.add(mesh);
+    buildings.push(mesh);
+
+    // Windows
+    const windowMaterial = new THREE.MeshBasicMaterial({
+        color: 0x9de5ff
+    });
+
+    for (let y = 3; y < height - 1; y += 4) {
+        for (let wx = -width / 2 + 2; wx < width / 2 - 1; wx += 4) {
+            const win = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.5, 1.5),
+                windowMaterial
+            );
+
+            win.position.set(x + wx, y, z + depth / 2 + 0.02);
+            scene.add(win);
+        }
+    }
 }
 
-function snake(){
-let s=[{x:10,y:10}],food={x:15,y:15},dx=1,dy=0;
-document.getElementById('instructions').innerText='Use arrow keys to move. Eat the food!';
-loop=setInterval(()=>{
-if(keys.ArrowUp&&dy!==1){dx=0;dy=-1}
-if(keys.ArrowDown&&dy!==-1){dx=0;dy=1}
-if(keys.ArrowLeft&&dx!==1){dx=-1;dy=0}
-if(keys.ArrowRight&&dx!==-1){dx=1;dy=0}
-let h={x:s[0].x+dx,y:s[0].y+dy};
-if(h.x<0||h.y<0||h.x>=25||h.y>=17||s.some(p=>p.x===h.x&&p.y===h.y)){clearInterval(loop);alert('Game Over!');return}
-s.unshift(h);
-if(h.x===food.x&&h.y===food.y)food={x:Math.floor(Math.random()*25),y:Math.floor(Math.random()*17)};
-else s.pop();
-ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
-ctx.fillStyle='#00ff88';s.forEach(p=>ctx.fillRect(p.x*20,p.y*20,18,18));
-ctx.fillStyle='red';ctx.fillRect(food.x*20,food.y*20,18,18);
-},130);
+const colors = [
+    0xe7a45c, 0xe7d7b5, 0xb7c9d6,
+    0xd87855, 0xddd0a0, 0x9db5a0
+];
+
+for (let z = -180; z <= 180; z += 35) {
+    building(-25, z, 15, 12 + Math.random() * 12, 18,
+        colors[Math.floor(Math.random() * colors.length)]);
+
+    building(25, z, 15, 12 + Math.random() * 12, 18,
+        colors[Math.floor(Math.random() * colors.length)]);
 }
 
-function car(){
-let x=230,y=290,ob=[];
-document.getElementById('instructions').innerText='Use LEFT and RIGHT arrow keys to avoid obstacles.';
-loop=setInterval(()=>{
-x+=keys.ArrowLeft?-5:keys.ArrowRight?5:0;x=Math.max(0,Math.min(450,x));
-if(Math.random()<.04)ob.push({x:Math.random()*440,y:-30});
-ctx.fillStyle='#222';ctx.fillRect(0,0,500,350);
-ctx.fillStyle='white';for(let i=0;i<350;i+=60)ctx.fillRect(245,i,10,30);
-ctx.fillStyle='#00ff88';ctx.fillRect(x,y,35,50);
-ctx.fillStyle='red';
-ob.forEach(o=>{o.y+=5;ctx.fillRect(o.x,o.y,35,50);if(Math.abs(o.x-x)<35&&Math.abs(o.y-y)<45){clearInterval(loop);alert('Game Over!')}});
-ob=ob.filter(o=>o.y<350);
-},30);
+/* MOTORCYCLE */
+
+const bike = new THREE.Group();
+
+const black = new THREE.MeshStandardMaterial({ color: 0x111111 });
+const red = new THREE.MeshStandardMaterial({ color: 0xd71920 });
+const silver = new THREE.MeshStandardMaterial({ color: 0xaaaaaa });
+
+function box(parent, w, h, d, material, x, y, z) {
+    const obj = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        material
+    );
+    obj.position.set(x, y, z);
+    parent.add(obj);
+    return obj;
 }
 
-function block(){
-let x=220,y=300,dx=3,dy=-3,bx=200;
-document.getElementById('instructions').innerText='Move your paddle with arrow keys.';
-loop=setInterval(()=>{
-x+=dx;y+=dy;
-if(x<8||x>492)dx=-dx;
-if(y<8)dy=-dy;
-bx+=keys.ArrowLeft?-6:keys.ArrowRight?6:0;
-bx=Math.max(0,Math.min(400,bx));
-if(y>320&&x>bx&&x<bx+100)dy=-Math.abs(dy);
-if(y>350){clearInterval(loop);alert('Game Over!')}
-ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
-ctx.fillStyle='#00ff88';ctx.fillRect(bx,330,100,12);
-ctx.fillStyle='white';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();
-},25);
+function wheel(parent, x, z) {
+    const obj = new THREE.Mesh(
+        new THREE.TorusGeometry(0.55, 0.13, 8, 16),
+        black
+    );
+
+    obj.rotation.y = Math.PI / 2;
+    obj.position.set(x, 0.65, z);
+    parent.add(obj);
 }
 
-function pong(){
-let y=150,ballX=250,ballY=170,dx=3,dy=3;
-document.getElementById('instructions').innerText='Move using UP and DOWN arrow keys.';
-loop=setInterval(()=>{
-y+=keys.ArrowUp?-5:keys.ArrowDown?5:0;
-ballX+=dx;ballY+=dy;
-if(ballY<5||ballY>345)dy=-dy;
-if(ballX>475)dx=-dx;
-if(ballX<25&&ballY>y&&ballY<y+100)dx=-dx;
-if(ballX<0||ballX>510){clearInterval(loop);alert('Game Over!')}
-ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
-ctx.fillStyle='#00ff88';ctx.fillRect(10,y,12,100);
-ctx.fillStyle='white';ctx.beginPath();ctx.arc(ballX,ballY,8,0,7);ctx.fill();
-},25);
+wheel(bike, -0.75, 0.9);
+wheel(bike, -0.75, -1.0);
+
+box(bike, 0.55, 0.45, 1.2, red, -0.75, 1.15, 0);
+box(bike, 0.55, 0.2, 0.65, black, -0.75, 1.48, -0.25);
+box(bike, 0.7, 0.12, 0.35, black, -0.75, 1.45, 0.85);
+
+const handle = box(bike, 1.3, 0.09, 0.1, silver, -0.75, 1.65, 0.85);
+
+bike.position.set(0, 0, 0);
+scene.add(bike);
+
+/* MICHAEL */
+
+const michael = new THREE.Group();
+
+const skin = new THREE.MeshStandardMaterial({ color: 0xc58c60 });
+const shirt = new THREE.MeshStandardMaterial({ color: 0x244eaa });
+
+const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.25, 0.32, 0.8, 10),
+    shirt
+);
+body.position.y = 1.45;
+michael.add(body);
+
+const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.25, 12, 10),
+    skin
+);
+head.position.y = 2.05;
+michael.add(head);
+
+michael.position.set(0.75, 0, -0.15);
+bike.add(michael);
+
+/* TRAFFIC CARS */
+
+const cars = [];
+
+function createCar(x, z, color, direction) {
+    const car = new THREE.Group();
+
+    const paint = new THREE.MeshStandardMaterial({ color });
+
+    box(car, 2.1, 0.8, 4, paint, 0, 0.8, 0);
+    box(car, 1.7, 0.7, 1.8, silver, 0, 1.5, -0.1);
+
+    for (const wx of [-0.9, 0.9]) {
+        for (const wz of [-1.3, 1.3]) {
+            const w = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.35, 0.35, 0.2, 10),
+                black
+            );
+            w.rotation.z = Math.PI / 2;
+            w.position.set(wx, 0.4, wz);
+            car.add(w);
+        }
+    }
+
+    car.position.set(x, 0, z);
+    car.userData.direction = direction;
+    scene.add(car);
+    cars.push(car);
 }
 
-function space(){
-let x=240,bullets=[],enemies=[];
-document.getElementById('instructions').innerText='Arrow keys to move, SPACE to shoot.';
-loop=setInterval(()=>{
-x+=keys.ArrowLeft?-5:keys.ArrowRight?5:0;
-x=Math.max(0,Math.min(470,x));
-if(keys[' ']){if(Math.random()<.2)bullets.push({x:x+15,y:290})}
-if(Math.random()<.03)enemies.push({x:Math.random()*470,y:0});
-bullets.forEach(b=>b.y-=7);enemies.forEach(e=>e.y+=3);
-enemies=enemies.filter(e=>e.y<350);
-ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
-ctx.fillStyle='#00ff88';ctx.fillRect(x,300,30,35);
-ctx.fillStyle='yellow';bullets.forEach(b=>ctx.fillRect(b.x,b.y,5,12));
-ctx.fillStyle='red';enemies.forEach(e=>ctx.fillRect(e.x,e.y,25,25));
-},25);
-}
+createCar(4, -35, 0x2266dd, 1);
+createCar(-4, 40, 0xdd3322, -1);
+createCar(4, -100, 0xeeeeee, 1);
 
-function puzzle(){
-let nums=[1,2,3,4,5,6,7,8,0];
-nums.sort(()=>Math.random()-.5);
-document.getElementById('instructions').innerText='Arrange numbers from 1 to 8. Click a tile beside the empty space.';
-function draw(){
-ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
-nums.forEach((n,i)=>{
-let x=(i%3)*110+85,y=Math.floor(i/3)*100+20;
-ctx.fillStyle=n?'#00aa77':'#080810';
-ctx.fillRect(x,y,100,90);
-ctx.fillStyle='white';ctx.font='30px Arial';ctx.fillText(n||'',x+40,y+55);
+/* TRAFFIC SIGNAL */
+
+const signal = new THREE.Group();
+
+box(signal, 0.25, 5, 0.25, black, 0, 2.5, 0);
+
+const lamps = [];
+
+[0x00ff00, 0xffff00, 0xff0000].forEach((color, i) => {
+    const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.25, 10, 8),
+        new THREE.MeshBasicMaterial({ color })
+    );
+    lamp.position.set(0, 4 - i * 0.8, 0.2);
+    signal.add(lamp);
+    lamps.push(lamp);
 });
-}
-c.onclick=e=>{
-let r=c.getBoundingClientRect(),col=Math.floor((e.clientX-r.left)*500/r.width/110),row=Math.floor((e.clientY-r.top)*350/r.height/100);
-let i=row*3+col,z=nums.indexOf(0);
-if(i<0||i>8)return;
-if(Math.abs(i%3-z%3)+Math.abs(Math.floor(i/3)-Math.floor(z/3))===1){[nums[i],nums[z]]=[nums[z],nums[i]];draw()}
+
+signal.position.set(10, 0, 0);
+scene.add(signal);
+
+let lightState = 0;
+let lightTimer = 0;
+
+/* CONTROLS */
+
+const keys = {};
+
+window.addEventListener("keydown", e => {
+    keys[e.key.toLowerCase()] = true;
+});
+
+window.addEventListener("keyup", e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+let speed = 0;
+let cameraMode = 0;
+
+document.getElementById("camera").onclick = () => {
+    cameraMode = 1 - cameraMode;
+    document.getElementById("cameraText").textContent =
+        cameraMode === 0
+        ? "Camera: Third Person"
+        : "Camera: First Person";
 };
-draw();
+
+/* COLLISION CHECK */
+
+function hitsBuilding(position) {
+    for (const b of buildings) {
+        const dx = Math.abs(position.x - b.position.x);
+        const dz = Math.abs(position.z - b.position.z);
+
+        if (dx < 9 && dz < 10) return true;
+    }
+    return false;
 }
 
-function runner(){
-let y=290,vy=0,ob=500;
-document.getElementById('instructions').innerText='Press SPACE to jump over obstacles.';
-loop=setInterval(()=>{
-if(keys[' ']&&y===290)vy=-12;
-y+=vy;vy+=.6;if(y>290)y=290;
-ob-=5;if(ob<0)ob=500;
-ctx.fillStyle='#080810';ctx.fillRect(0,0,500,350);
-ctx.fillStyle='#00ff88';ctx.fillRect(60,y,30,40);
-ctx.fillStyle='red';ctx.fillRect(ob,290,25,40);
-if(ob<90&&ob>30&&y>250){clearInterval(loop);alert('Game Over!')}
-},25);
+/* GAME LOOP */
+
+const clock = new THREE.Clock();
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    const dt = Math.min(clock.getDelta(), 0.04);
+
+    // Bike controls
+    if (keys["w"] || keys["arrowup"]) speed += 14 * dt;
+    if (keys["s"] || keys["arrowdown"]) speed -= 14 * dt;
+
+    if (keys[" "]) speed *= 0.8;
+
+    speed *= 0.985;
+    speed = THREE.MathUtils.clamp(speed, -8, 28);
+
+    if (Math.abs(speed) < 0.1) speed = 0;
+
+    const turning =
+        (keys["a"] || keys["arrowleft"] ? 1 : 0) -
+        (keys["d"] || keys["arrowright"] ? 1 : 0);
+
+    bike.rotation.y += turning * dt * 1.5 * (speed / 12);
+
+    const oldPosition = bike.position.clone();
+
+    bike.translateZ(-speed * dt);
+
+    if (hitsBuilding(bike.position)) {
+        bike.position.copy(oldPosition);
+        speed = 0;
+    }
+
+    // Traffic cars
+    cars.forEach(car => {
+        car.position.z += car.userData.direction * 7 * dt;
+
+        if (car.position.z > 190) car.position.z = -190;
+        if (car.position.z < -190) car.position.z = 190;
+    });
+
+    // Traffic light cycle
+    lightTimer += dt;
+
+    if (lightTimer > 5) {
+        lightTimer = 0;
+        lightState = (lightState + 1) % 3;
+    }
+
+    lamps.forEach((lamp, i) => {
+        lamp.material.color.setHex(
+            i === lightState
+            ? [0x00ff00, 0xffff00, 0xff0000][i]
+            : 0x333333
+        );
+    });
+
+    // Camera
+    const cameraPosition = new THREE.Vector3();
+    const lookPosition = new THREE.Vector3();
+
+    if (cameraMode === 0) {
+        cameraPosition.set(0, 6, 10);
+        lookPosition.set(0, 1, -5);
+    } else {
+        cameraPosition.set(0, 2.2, 0.1);
+        lookPosition.set(0, 2, -10);
+    }
+
+    bike.localToWorld(cameraPosition);
+    bike.localToWorld(lookPosition);
+
+    camera.position.lerp(cameraPosition, 0.12);
+    camera.lookAt(lookPosition);
+
+    document.getElementById("speed").textContent =
+        "Speed: " + Math.round(Math.abs(speed) * 3.6) + " km/h";
+
+    renderer.render(scene, camera);
 }
 
-function football(){
-let x=230,y=150;
-document.getElementById('instructions').innerText='Move with arrow keys and score by reaching the goal!';
-loop=setInterval(()=>{
-x+=keys.ArrowLeft?-4:keys.ArrowRight?4:0;
-y+=keys.ArrowUp?-4:keys.ArrowDown?4:0;
-ctx.fillStyle='#176b37';ctx.fillRect(0,0,500,350);
-ctx.strokeStyle='white';ctx.strokeRect(0,0,500,350);
-ctx.strokeRect(180,0,140,45);
-ctx.fillStyle='white';ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();
-if(y<45&&x>180&&x<320){clearInterval(loop);alert('GOAL!');}
-},25);
-}
+animate();
+
+/* RESIZE */
+
+window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
 </script>
 </body>
 </html>
