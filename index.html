@@ -42,7 +42,14 @@ button {
     right:12px;
 }
 
-#help {
+#help {<div id="help">
+W / ↑ = Move forward<br>
+S / ↓ = Move backward<br>
+A / ← = Turn left<br>
+D / → = Turn right<br>
+E = Get on / off bike<br>
+SPACE = Stop bike
+</div>
     position:absolute;
     bottom:12px;
     left:12px;
@@ -410,7 +417,29 @@ const head=new THREE.Mesh(
 );
 head.position.set(0,2.05,0);
 michael.add(head);
+/* MICHAEL WALKING MODE */
 
+const walkingMichael = new THREE.Group();
+
+const walkingBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.25,0.32,0.9,12),
+    shirt
+);
+walkingBody.position.y = 1.4;
+walkingMichael.add(walkingBody);
+
+const walkingHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.25,16,12),
+    skin
+);
+walkingHead.position.y = 2.05;
+walkingMichael.add(walkingHead);
+
+walkingMichael.visible = false;
+scene.add(walkingMichael);
+
+let onBike = true;
+let walkSpeed = 0;
 michael.position.set(0,0.2,0.65);
 bike.add(michael);
 
@@ -486,7 +515,26 @@ scene.add(traffic);
 const keys={};
 
 window.addEventListener("keydown",e=>{
- keys[e.key.toLowerCase()]=true;
+    const key = e.key.toLowerCase();
+
+    if(key === "e" && !keys.e) {
+        onBike = !onBike;
+
+        if(onBike) {
+            bike.position.copy(walkingMichael.position);
+            bike.position.y = 0;
+            bike.rotation.y = walkingMichael.rotation.y;
+            speed = 0;
+        } else {
+            walkingMichael.position.copy(bike.position);
+            walkingMichael.rotation.y = bike.rotation.y;
+        }
+
+        michael.visible = onBike;
+        walkingMichael.visible = !onBike;
+    }
+
+    keys[key] = true;
 });
 
 window.addEventListener("keyup",e=>{
@@ -534,34 +582,56 @@ function animate() {
  const dt=Math.min(clock.getDelta(),0.04);
 
  // Acceleration and braking
- if(keys["w"]||keys["arrowup"]) speed+=13*dt;
- if(keys["s"]||keys["arrowdown"]) speed-=18*dt;
+ // PLAYER MOVEMENT
 
- if(keys[" "]) speed=0;
+if(onBike) {
 
- speed*=0.985;
- speed=THREE.MathUtils.clamp(speed,-8,28);
+    if(keys["w"] || keys["arrowup"]) speed += 13*dt;
+    if(keys["s"] || keys["arrowdown"]) speed -= 18*dt;
 
- if(Math.abs(speed)<0.08) speed=0;
+    if(keys[" "]) speed = 0;
 
- // Steering
- const turn=
- (keys["a"]||keys["arrowleft"]?1:0)-
- (keys["d"]||keys["arrowright"]?1:0);
+    speed *= 0.985;
+    speed = THREE.MathUtils.clamp(speed,-8,28);
 
- steering=THREE.MathUtils.lerp(steering,turn,dt*5);
+    const turn =
+        (keys["a"] || keys["arrowleft"] ? 1 : 0) -
+        (keys["d"] || keys["arrowright"] ? 1 : 0);
 
- bike.rotation.y+=steering*dt*1.5*(speed/10);
+    bike.rotation.y += turn*dt*1.5*(speed/10);
 
- const old=bike.position.clone();
+    const old = bike.position.clone();
 
- bike.translateZ(-speed*dt);
+    bike.translateZ(-speed*dt);
 
- if(collision()) {
-  bike.position.copy(old);
-  speed=0;
- }
+    if(collision()) {
+        bike.position.copy(old);
+        speed = 0;
+    }
 
+    frontWheel.rotation.x += speed*dt*1.5;
+    rearWheel.rotation.x += speed*dt*1.5;
+
+} else {
+
+    const forward =
+        (keys["w"] || keys["arrowup"] ? 1 : 0) -
+        (keys["s"] || keys["arrowdown"] ? 1 : 0);
+
+    const turn =
+        (keys["a"] || keys["arrowleft"] ? 1 : 0) -
+        (keys["d"] || keys["arrowright"] ? 1 : 0);
+
+    walkingMichael.rotation.y += turn*dt*2;
+
+    const old = walkingMichael.position.clone();
+
+    walkingMichael.translateZ(-forward*5*dt);
+
+    if(collision()) {
+        walkingMichael.position.copy(old);
+    }
+}
  // Wheel movement
  frontWheel.rotation.x+=speed*dt*1.5;
  rearWheel.rotation.x+=speed*dt*1.5;
@@ -592,29 +662,26 @@ function animate() {
  });
 
  // Camera
- const camPos=new THREE.Vector3();
- const look=new THREE.Vector3();
+ // CAMERA
 
- if(cameraMode===0) {
-  camPos.set(0,5,9);
-  look.set(0,1,-5);
- } else {
-  camPos.set(0,2.1,-0.3);
-  look.set(0,2,-12);
- }
+const target = onBike ? bike : walkingMichael;
 
- bike.localToWorld(camPos);
- bike.localToWorld(look);
+const camPos = new THREE.Vector3();
+const look = new THREE.Vector3();
 
- camera.position.lerp(camPos,0.12);
- camera.lookAt(look);
-
- document.getElementById("speed").textContent=
- Math.round(Math.abs(speed)*3.6);
-
- renderer.render(scene,camera);
+if(cameraMode === 0) {
+    camPos.set(0,5,9);
+    look.set(0,1,-5);
+} else {
+    camPos.set(0,2.1,-0.3);
+    look.set(0,2,-12);
 }
 
+target.localToWorld(camPos);
+target.localToWorld(look);
+
+camera.position.lerp(camPos,0.12);
+camera.lookAt(look);
 animate();
 
 /* SCREEN SIZE */
